@@ -1,0 +1,74 @@
+"""Decryption features for ExDcrypt."""
+
+import msvcrt
+
+from constants import _METHOD_NAMES, _DECRYPT_HINTS
+from crypto import _apply_decryption
+from ui import get_string_input, _print_method_menu, _get_caesar_key, return_to_menu
+
+
+def _decrypt_normal() -> None:
+    """Decrypt text by choosing a specific method."""
+    print("\nSelect decryption method:")
+    _print_method_menu()
+    while True:
+        method = input("Enter method number: ").strip()
+        if method == "9":
+            return
+        if method not in _METHOD_NAMES:
+            print("\n\033[1;91m" + "*" * 30)
+            print("        INVALID")
+            print("*" * 30 + "\033[0m\n")
+            continue
+        text = get_string_input()
+        caesar_key = _get_caesar_key() if method == "6" else 0
+        try:
+            result = _apply_decryption(text, method, caesar_key)
+            print(f"{_METHOD_NAMES[method]} decryption result: {result}")
+            print(f"Text to decrypt: {text}")
+            return_to_menu()
+            break
+        except Exception as e:
+            print(f"\n\033[91mError: {e}\033[0m")
+            print(_DECRYPT_HINTS.get(method, ""))
+            print("Press any key to try again...")
+            msvcrt.getch()
+
+
+def _decrypt_bruteforce() -> None:
+    """Decrypt text by trying all methods and Caesar shifts."""
+    text = get_string_input()
+    print("\n--- Bruteforce Decrypt Results ---")
+    found = False
+    for method in ("0", "1", "2", "3", "4", "5", "7", "8"):
+        try:
+            r = _apply_decryption(text, method)
+            print(f"[{_METHOD_NAMES[method]:<16}]  {text}  ->  {r}")
+            found = True
+        except Exception:
+            pass
+    for shift in range(1, 26):
+        try:
+            r = _apply_decryption(text, "6", shift)
+            print(f"[Caesar shift={shift:2d}    ]  {text}  ->  {r}")
+            found = True
+        except Exception:
+            pass
+    if not found:
+        print("No successful decryption found.")
+    print("\n--- Done ---")
+    return_to_menu()
+
+
+def Dcrypt() -> None:
+    """Top-level dispatcher for decryption modes."""
+    print("\nDecrypt Modes:")
+    print("1. Bruteforce (all methods)")
+    print("2. Normal (choose method)")
+    mode = input("Select decrypt mode: ").strip()
+    if mode == "2":
+        _decrypt_normal()
+    elif mode == "1":
+        _decrypt_bruteforce()
+    else:
+        print("Invalid mode selected.")
