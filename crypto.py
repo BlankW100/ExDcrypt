@@ -2,7 +2,6 @@
 
 import ast
 import base64
-import binascii
 import bz2
 import gzip
 import re
@@ -21,10 +20,10 @@ def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> 
     if method == "2":
         return result.encode("utf-8").hex() if isinstance(result, str) else result.hex()
     if method == "3":
-        return base64.b64encode(result.encode() if isinstance(result, str) else result)
+        return base64.b64encode(result.encode() if isinstance(result, str) else result).decode("ascii")
     if method == "4":
         s = _to_str(result)
-        return " ".join(format(ord(x), "08b") for x in s)
+        return " ".join(format(x, "08b") for x in s.encode("utf-8"))
     if method == "5":
         s = _to_str(result)
         codes = m("").codes
@@ -52,16 +51,42 @@ def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> 
     return result
 
 
-def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str:
+def _bytes_to_result(data: bytes) -> str | bytes:
+    """Return text when the bytes are valid UTF-8, otherwise the raw bytes."""
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return data
+
+
+def _parse_bytes(text: str) -> bytes:
+    """Parse pasted bytes output such as b'...'."""
+    try:
+        data = ast.literal_eval(text)
+    except (ValueError, SyntaxError, MemoryError, RecursionError):
+        data = None
+    if not isinstance(data, bytes):
+        raise ValueError("Input is not a bytes value like b'...'")
+    if not data:
+        raise ValueError("Empty input")
+    return data
+
+
+def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str | bytes:
     """Apply decryption using the specified method."""
     if method == "0":
-        return gzip.decompress(ast.literal_eval(text)).decode()
+        return _bytes_to_result(gzip.decompress(_parse_bytes(text)))
     if method == "1":
-        return bz2.decompress(ast.literal_eval(text)).decode()
+        return _bytes_to_result(bz2.decompress(_parse_bytes(text)))
     if method == "2":
-        return bytes.fromhex(text).decode("utf-8")
+        return _bytes_to_result(bytes.fromhex(text))
     if method == "3":
-        return base64.b64decode(text).decode()
+        text = "".join(text.split())
+        if re.fullmatch(r"b'.*'|b\".*\"", text):  # pasted from older versions
+            text = text[2:-1]
+        if not text:
+            raise ValueError("Empty input")
+        return _bytes_to_result(base64.b64decode(text, validate=True))
     if method == "4":
         chunks = text.split()
         if not chunks:
@@ -70,13 +95,7 @@ def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str:
             raise ValueError("Invalid binary format — use only 0s and 1s")
         if not all(len(c) == 8 for c in chunks):
             raise ValueError("Each binary chunk must be exactly 8 bits")
-        result = ""
-        for chunk in chunks:
-            value = int(chunk, 2)
-            if value > 0x10FFFF:
-                raise ValueError(f"Invalid character code: {value}")
-            result += chr(value)
-        return result
+        return _bytes_to_result(bytes(int(c, 2) for c in chunks))
     if method == "5":
         text = re.sub(r"\s*/\s*", "  ", text)  # "/" is a common word separator
         tokens = text.split()
