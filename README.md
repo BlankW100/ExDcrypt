@@ -83,7 +83,7 @@ Decrypt in reverse order, one method at a time. For Gzip then Base64, decrypt wi
 ## Notes
 - `Paranoia` mode is not yet implemented.
 - Morse does not keep capital letters, and only supports A-Z, 0-9, spaces and common punctuation. Other characters show an error.
-- Gzip and Bzip2 produce binary data. If you apply Binary, Caesar, Atbash or ROT13 after them, the tool adds a Base64 step first and tells you. Undo that step with Base64. Morse is refused here because it would lose data; apply Hex first.
+- Gzip and Bzip2 produce binary data. If you apply Binary, Caesar, Atbash or ROT13 after them, the tool adds a Base64 step first and tells you. Undo that step with Base64. Morse is refused after Gzip, Bzip2 or Base64 because it would lose data; apply Hex or Binary first.
 - Results are limited to 1,000,000 characters or bytes.
 - Binary now uses UTF-8 bytes, so Binary output of accented letters from older versions decodes differently.
 - The tool uses `msvcrt` for keypress detection, which is Windows-specific.
