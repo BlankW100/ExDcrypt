@@ -1,5 +1,8 @@
 """Shared constants for ExDcrypt."""
 
+_MAX_SIZE = 1_000_000  # max characters/bytes of any result
+_MAX_TIMES = 1000      # max number of repeated encryptions
+
 _METHOD_NAMES = {
     "0": "Gzip", "1": "Bzip2", "2": "Hex", "3": "Base64",
     "4": "Binary", "5": "Morse", "6": "Caesar Cipher",
