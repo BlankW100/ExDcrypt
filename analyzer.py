@@ -4,14 +4,13 @@ import ast
 import base64
 import binascii
 import codecs
-import msvcrt
 import os
 import re
 import tkinter as tk
 from tkinter import filedialog
 
 from constants import _FILE_MAGIC
-from ui import get_string_input, return_to_menu
+from ui import _wait_key, get_string_input, return_to_menu
 
 
 _BOM_ENCODINGS = [
@@ -56,6 +55,20 @@ def _is_base64(chunks: list[str]) -> bool:
         return False
 
 
+def _is_bzip2(data: bytes) -> bool:
+    """Check for a Bzip2 header followed by a block or end-of-stream marker."""
+    return re.match(rb"BZh[1-9](?:1AY&SY|\x17rE8P\x90)", data) is not None
+
+
+def _is_pe(data: bytes) -> bool:
+    """Check for an MZ header that points to a PE signature."""
+    offset = int.from_bytes(data[0x3C:0x40], "little")
+    return data.startswith(b"MZ") and data[offset:offset + 4] == b"PE\x00\x00"
+
+
+_MAGIC_CHECKS = {b"BZh": _is_bzip2, b"MZ": _is_pe}
+
+
 def _analyze_content(text: str) -> None:
     """Analyze string content for encoding patterns."""
     chunks = text.split()
@@ -64,6 +77,7 @@ def _analyze_content(text: str) -> None:
         return
     compact = "".join(chunks)
 
+    found = False
     candidate = b""
     try:
         if text.startswith("b'") or text.startswith("b\""):
@@ -72,36 +86,46 @@ def _analyze_content(text: str) -> None:
             candidate = text.encode()
         if candidate[:2] == b"\x1f\x8b":
             print("[+] Looks like Gzip compressed data")
+            found = True
     except Exception:
         pass
 
     try:
-        if candidate[:3] == b"BZh":
+        if _is_bzip2(candidate):
             print("[+] Looks like Bzip2 compressed data")
+            found = True
     except Exception:
         pass
 
     is_binary = all(c in "01" for c in compact) and len(compact) % 8 == 0
     if is_binary:
         print("[+] Looks like Binary encoding (8-bit ASCII)")
+        found = True
 
     try:
         if not is_binary and (all(len(c) % 2 == 0 for c in chunks) or _is_wrapped(chunks)):
             binascii.unhexlify(compact)
             print("[+] Looks like Hex encoding")
+            found = True
     except Exception:
         pass
 
     if not is_binary and _is_base64(chunks):
         print("[+] Looks like Base64 encoding")
+        found = True
 
     if all(c in ".-/ " for c in text) and ("." in text or "-" in text):
         print("[+] Looks like Morse code")
+        found = True
 
     if any(c.isascii() and c.isalpha() for c in text):
         print("[?] Could be Caesar Cipher (shifted text)")
         print("[?] Could be Atbash Cipher (mirrored alphabet)")
         print("[?] Could be ROT13")
+        found = True
+
+    if not found:
+        print("[i] No known encoding detected")
 
 
 def FileAnalyze() -> None:
@@ -154,7 +178,7 @@ def FileAnalyze() -> None:
 
         matched_magic = False
         for magic, label in _FILE_MAGIC:
-            if raw.startswith(magic):
+            if raw.startswith(magic) and _MAGIC_CHECKS.get(magic, bool)(raw):
                 print(label)
                 matched_magic = True
                 break
@@ -184,4 +208,4 @@ def FileAnalyze() -> None:
         print("        INVALID MODE")
         print("*" * 30 + "\033[0m\n")
         print("Press any key to return...")
-        msvcrt.getch()
+        _wait_key()

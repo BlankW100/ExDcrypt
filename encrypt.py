@@ -4,7 +4,7 @@ import random
 
 from constants import _MAX_TIMES, _METHOD_NAMES
 from crypto import _apply_encryption
-from ui import get_string_input, _print_method_menu, _get_caesar_key, return_to_menu
+from ui import get_string_input, _print_method_menu, _get_caesar_key, _printable, return_to_menu
 
 
 def _valid_count(count: int) -> bool:
@@ -33,11 +33,11 @@ def _encrypt_single() -> None:
         try:
             result = _apply_encryption(text, method, caesar_key)
         except ValueError as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             return_to_menu()
             return
-        print(f"Text to encrypt : {text}")
-        print(f"Result          : {result}")
+        print(f"Text to encrypt : {_printable(text)}")
+        print(f"Result          : {_printable(result)}")
         return_to_menu()
         break
 
@@ -60,10 +60,10 @@ def _encrypt_loop(count: int, count_label: str) -> None:
         for _ in range(count):
             result = _apply_encryption(result, method, caesar_key)
     except ValueError as e:
-        print(f"\n\033[91mError: {e}\033[0m")
+        print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
         return_to_menu()
         return
-    print(f"Final result    : {result}")
+    print(f"Final result    : {_printable(result)}")
     print(f"{count_label}: {count}")
     return_to_menu()
 
@@ -132,11 +132,11 @@ def _encrypt_untrust() -> None:
         try:
             result = _apply_encryption(result, method, caesar_key)
         except ValueError as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             print("Choose another method, or 9 to return.")
             continue
         remaining -= 1
-    print(f"Final result   : {result}")
+    print(f"Final result   : {_printable(result)}")
     print(f"Methods applied: {total}")
     return_to_menu()
 

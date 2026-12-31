@@ -1,10 +1,8 @@
 """Decryption features for ExDcrypt."""
 
-import msvcrt
-
 from constants import _METHOD_NAMES, _DECRYPT_HINTS
 from crypto import _apply_decryption
-from ui import get_string_input, _print_method_menu, _get_caesar_key, return_to_menu
+from ui import get_string_input, _print_method_menu, _get_caesar_key, _printable, _wait_key, return_to_menu
 
 
 def _decrypt_normal() -> None:
@@ -25,15 +23,15 @@ def _decrypt_normal() -> None:
         try:
             result = _apply_decryption(text, method, caesar_key)
         except Exception as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             print(_DECRYPT_HINTS.get(method, ""))
             print("Press any key to try again...")
-            msvcrt.getch()
+            _wait_key()
             continue
-        print(f"{_METHOD_NAMES[method]} decryption result: {result}")
+        print(f"{_METHOD_NAMES[method]} decryption result: {_printable(result)}")
         if isinstance(result, bytes):
             print("[i] Result is binary data, shown as bytes")
-        print(f"Text to decrypt: {text}")
+        print(f"Text to decrypt: {_printable(text)}")
         return_to_menu()
         break
 
@@ -54,14 +52,14 @@ def _decrypt_bruteforce() -> None:
         try:
             r = _apply_decryption(text, method)
             if _is_useful(r):
-                print(f"[{_METHOD_NAMES[method]:<16}]  {text}  ->  {r}")
+                print(f"[{_METHOD_NAMES[method]:<16}]  {_printable(text)}  ->  {_printable(r)}")
                 found = True
         except Exception:
             pass
     for shift in range(1, 26):
         try:
             r = _apply_decryption(text, "6", shift)
-            print(f"[Caesar shift={shift:2d}    ]  {text}  ->  {r}")
+            print(f"[Caesar shift={shift:2d}    ]  {_printable(text)}  ->  {_printable(r)}")
             found = True
         except Exception:
             pass
@@ -84,4 +82,4 @@ def Dcrypt() -> None:
     else:
         print("Invalid mode selected.")
         print("\nPress any key to return...")
-        msvcrt.getch()
+        _wait_key()
