@@ -31,9 +31,10 @@ def _get_caesar_key() -> int:
     """Prompt user for Caesar cipher shift key."""
     while True:
         val = input("Enter shift key (number): ").strip()
-        if val.isdigit():
+        try:
             return int(val)
-        print("Invalid key! Must be a number.")
+        except ValueError:
+            print("Invalid key! Must be a whole number.")
 
 
 def _to_str(v: str | bytes) -> str:
