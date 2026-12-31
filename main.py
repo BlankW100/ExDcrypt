@@ -41,6 +41,8 @@ def main() -> None:
                 exit()
             else:
                 print("Choose a valid option or just alt+f4")
+                print("\nPress any key to return...")
+                msvcrt.getch()
         except _ReturnToMenu:
             continue
 

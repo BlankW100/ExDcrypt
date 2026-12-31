@@ -2,9 +2,17 @@
 
 import random
 
-from constants import _METHOD_NAMES
+from constants import _MAX_TIMES, _METHOD_NAMES
 from crypto import _apply_encryption
 from ui import get_string_input, _print_method_menu, _get_caesar_key, return_to_menu
+
+
+def _valid_count(count: int) -> bool:
+    """Check a repeat count, printing the reason when it is out of range."""
+    if 1 <= count <= _MAX_TIMES:
+        return True
+    print(f"\n\033[91mNumber must be between 1 and {_MAX_TIMES}!\033[0m")
+    return False
 
 
 def _encrypt_single() -> None:
@@ -22,7 +30,12 @@ def _encrypt_single() -> None:
             continue
         text = get_string_input()
         caesar_key = _get_caesar_key() if method == "6" else 0
-        result = _apply_encryption(text, method, caesar_key)
+        try:
+            result = _apply_encryption(text, method, caesar_key)
+        except ValueError as e:
+            print(f"\n\033[91mError: {e}\033[0m")
+            return_to_menu()
+            return
         print(f"Text to encrypt : {text}")
         print(f"Result          : {result}")
         return_to_menu()
@@ -43,8 +56,13 @@ def _encrypt_loop(count: int, count_label: str) -> None:
         return
     caesar_key = _get_caesar_key() if method == "6" else 0
     result: str | bytes = text
-    for _ in range(count):
-        result = _apply_encryption(result, method, caesar_key)
+    try:
+        for _ in range(count):
+            result = _apply_encryption(result, method, caesar_key)
+    except ValueError as e:
+        print(f"\n\033[91mError: {e}\033[0m")
+        return_to_menu()
+        return
     print(f"Final result    : {result}")
     print(f"{count_label}: {count}")
     return_to_menu()
@@ -63,20 +81,28 @@ def _encrypt_random() -> None:
             print("\n\033[91mMax must be >= min!\033[0m")
             return_to_menu()
             return
-        _encrypt_loop(random.randint(minvalue, maxvalue), "Encrypted times")
     except ValueError:
         print("\n\033[91mPlease enter valid numbers!\033[0m")
         return_to_menu()
+        return
+    if not _valid_count(maxvalue):
+        return_to_menu()
+        return
+    _encrypt_loop(random.randint(minvalue, maxvalue), "Encrypted times")
 
 
 def _encrypt_told() -> None:
     """Encrypt text a specified number of times."""
     try:
         count = int(input("Enter amount of times to encrypt: ").strip())
-        _encrypt_loop(count, "Encrypted times")
     except ValueError:
         print("\n\033[91mPlease enter a valid number!\033[0m")
         return_to_menu()
+        return
+    if not _valid_count(count):
+        return_to_menu()
+        return
+    _encrypt_loop(count, "Encrypted times")
 
 
 def _encrypt_untrust() -> None:
@@ -85,6 +111,9 @@ def _encrypt_untrust() -> None:
         total = int(input("How many methods do you want to apply: ").strip())
     except ValueError:
         print("\n\033[91mPlease enter a valid number!\033[0m")
+        return_to_menu()
+        return
+    if not _valid_count(total):
         return_to_menu()
         return
     text = get_string_input()
@@ -100,7 +129,12 @@ def _encrypt_untrust() -> None:
             print("Invalid method.")
             continue
         caesar_key = _get_caesar_key() if method == "6" else 0
-        result = _apply_encryption(result, method, caesar_key)
+        try:
+            result = _apply_encryption(result, method, caesar_key)
+        except ValueError as e:
+            print(f"\n\033[91mError: {e}\033[0m")
+            print("Choose another method, or 9 to return.")
+            continue
         remaining -= 1
     print(f"Final result   : {result}")
     print(f"Methods applied: {total}")
