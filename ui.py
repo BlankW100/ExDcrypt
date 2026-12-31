@@ -70,6 +70,12 @@ def _printable(value: str | bytes) -> str:
     )
 
 
+def _note_escaped(*results: str | bytes) -> None:
+    """Tell the user when a shown text result had control characters escaped."""
+    if any(isinstance(r, str) and _printable(r) != r for r in results):
+        print("[i] Control characters are shown as \\xNN, so copying this text will not give the exact original.")
+
+
 def return_to_menu() -> None:
     """Prompt user to return to main menu or exit."""
     print("\nPress 'M' to return to main menu or any other key to exit...")

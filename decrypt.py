@@ -2,7 +2,7 @@
 
 from constants import _METHOD_NAMES, _DECRYPT_HINTS
 from crypto import _apply_decryption
-from ui import get_string_input, _print_method_menu, _get_caesar_key, _printable, _wait_key, return_to_menu
+from ui import get_string_input, _print_method_menu, _get_caesar_key, _printable, _note_escaped, _wait_key, return_to_menu
 
 
 def _decrypt_normal() -> None:
@@ -29,6 +29,7 @@ def _decrypt_normal() -> None:
             _wait_key()
             continue
         print(f"{_METHOD_NAMES[method]} decryption result: {_printable(result)}")
+        _note_escaped(result)
         if isinstance(result, bytes):
             print("[i] Result is binary data, shown as bytes")
         print(f"Text to decrypt: {_printable(text)}")
@@ -48,11 +49,13 @@ def _decrypt_bruteforce() -> None:
     text = get_string_input()
     print("\n--- Bruteforce Decrypt Results ---")
     found = False
+    shown = []
     for method in ("0", "1", "2", "3", "4", "5", "7", "8"):
         try:
             r = _apply_decryption(text, method)
             if _is_useful(r):
                 print(f"[{_METHOD_NAMES[method]:<16}]  {_printable(text)}  ->  {_printable(r)}")
+                shown.append(r)
                 found = True
         except Exception:
             pass
@@ -60,11 +63,13 @@ def _decrypt_bruteforce() -> None:
         try:
             r = _apply_decryption(text, "6", shift)
             print(f"[Caesar shift={shift:2d}    ]  {_printable(text)}  ->  {_printable(r)}")
+            shown.append(r)
             found = True
         except Exception:
             pass
     if not found:
         print("No successful decryption found.")
+    _note_escaped(*shown)
     print("\n--- Done ---")
     return_to_menu()
 
