@@ -23,7 +23,7 @@ def _decrypt_normal() -> None:
         try:
             result = _apply_decryption(text, method, caesar_key)
         except Exception as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             print(_DECRYPT_HINTS.get(method, ""))
             print("Press any key to try again...")
             _wait_key()

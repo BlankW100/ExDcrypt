@@ -33,7 +33,7 @@ def _encrypt_single() -> None:
         try:
             result = _apply_encryption(text, method, caesar_key)
         except ValueError as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             return_to_menu()
             return
         print(f"Text to encrypt : {_printable(text)}")
@@ -60,7 +60,7 @@ def _encrypt_loop(count: int, count_label: str) -> None:
         for _ in range(count):
             result = _apply_encryption(result, method, caesar_key)
     except ValueError as e:
-        print(f"\n\033[91mError: {e}\033[0m")
+        print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
         return_to_menu()
         return
     print(f"Final result    : {_printable(result)}")
@@ -132,7 +132,7 @@ def _encrypt_untrust() -> None:
         try:
             result = _apply_encryption(result, method, caesar_key)
         except ValueError as e:
-            print(f"\n\033[91mError: {e}\033[0m")
+            print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             print("Choose another method, or 9 to return.")
             continue
         remaining -= 1
