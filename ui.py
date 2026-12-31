@@ -1,5 +1,6 @@
 """UI and user interaction utilities for ExDcrypt."""
 
+import base64
 import msvcrt
 from constants import _METHOD_NAMES
 
@@ -31,18 +32,21 @@ def _get_caesar_key() -> int:
     """Prompt user for Caesar cipher shift key."""
     while True:
         val = input("Enter shift key (number): ").strip()
-        if val.isdigit():
+        try:
             return int(val)
-        print("Invalid key! Must be a number.")
+        except ValueError:
+            print("Invalid key! Must be a whole number.")
 
 
 def _to_str(v: str | bytes) -> str:
-    """Convert bytes or other types to string."""
+    """Convert bytes to string, using Base64 when they are not valid UTF-8."""
     if isinstance(v, str):
         return v
-    if isinstance(v, bytes):
-        return v.decode(errors="ignore")
-    return str(v)
+    try:
+        return v.decode("utf-8")
+    except UnicodeDecodeError:
+        print("[i] Binary data was Base64-encoded first so nothing is lost (undo with Base64).")
+        return base64.b64encode(v).decode("ascii")
 
 
 def return_to_menu() -> None:
