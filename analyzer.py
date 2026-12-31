@@ -77,6 +77,7 @@ def _analyze_content(text: str) -> None:
         return
     compact = "".join(chunks)
 
+    found = False
     candidate = b""
     try:
         if text.startswith("b'") or text.startswith("b\""):
@@ -85,36 +86,46 @@ def _analyze_content(text: str) -> None:
             candidate = text.encode()
         if candidate[:2] == b"\x1f\x8b":
             print("[+] Looks like Gzip compressed data")
+            found = True
     except Exception:
         pass
 
     try:
         if _is_bzip2(candidate):
             print("[+] Looks like Bzip2 compressed data")
+            found = True
     except Exception:
         pass
 
     is_binary = all(c in "01" for c in compact) and len(compact) % 8 == 0
     if is_binary:
         print("[+] Looks like Binary encoding (8-bit ASCII)")
+        found = True
 
     try:
         if not is_binary and (all(len(c) % 2 == 0 for c in chunks) or _is_wrapped(chunks)):
             binascii.unhexlify(compact)
             print("[+] Looks like Hex encoding")
+            found = True
     except Exception:
         pass
 
     if not is_binary and _is_base64(chunks):
         print("[+] Looks like Base64 encoding")
+        found = True
 
     if all(c in ".-/ " for c in text) and ("." in text or "-" in text):
         print("[+] Looks like Morse code")
+        found = True
 
     if any(c.isascii() and c.isalpha() for c in text):
         print("[?] Could be Caesar Cipher (shifted text)")
         print("[?] Could be Atbash Cipher (mirrored alphabet)")
         print("[?] Could be ROT13")
+        found = True
+
+    if not found:
+        print("[i] No known encoding detected")
 
 
 def FileAnalyze() -> None:
