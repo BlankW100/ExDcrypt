@@ -1,14 +1,13 @@
 """Main entry point for ExDcrypt."""
 
 import os
-import msvcrt
 
 import pyfiglet
 
 from encrypt import Encrypt
 from decrypt import Dcrypt
 from analyzer import FileAnalyze
-from ui import _ReturnToMenu
+from ui import _ReturnToMenu, _wait_key
 
 
 def main() -> None:
@@ -36,13 +35,13 @@ def main() -> None:
                 print("This tool provides encryption, decryption, and file analysis modes.")
                 print("Choose a mode and follow the prompts to use the features.")
                 print("\nPress any key to return...")
-                msvcrt.getch()
+                _wait_key()
             elif choice == "4":
                 exit()
             else:
                 print("Choose a valid option or just alt+f4")
                 print("\nPress any key to return...")
-                msvcrt.getch()
+                _wait_key()
         except _ReturnToMenu:
             continue
 

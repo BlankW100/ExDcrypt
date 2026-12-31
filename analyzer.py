@@ -4,14 +4,13 @@ import ast
 import base64
 import binascii
 import codecs
-import msvcrt
 import os
 import re
 import tkinter as tk
 from tkinter import filedialog
 
 from constants import _FILE_MAGIC
-from ui import get_string_input, return_to_menu
+from ui import _wait_key, get_string_input, return_to_menu
 
 
 _BOM_ENCODINGS = [
@@ -184,4 +183,4 @@ def FileAnalyze() -> None:
         print("        INVALID MODE")
         print("*" * 30 + "\033[0m\n")
         print("Press any key to return...")
-        msvcrt.getch()
+        _wait_key()

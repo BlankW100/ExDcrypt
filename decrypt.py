@@ -1,10 +1,8 @@
 """Decryption features for ExDcrypt."""
 
-import msvcrt
-
 from constants import _METHOD_NAMES, _DECRYPT_HINTS
 from crypto import _apply_decryption
-from ui import get_string_input, _print_method_menu, _get_caesar_key, return_to_menu
+from ui import get_string_input, _print_method_menu, _get_caesar_key, _wait_key, return_to_menu
 
 
 def _decrypt_normal() -> None:
@@ -28,7 +26,7 @@ def _decrypt_normal() -> None:
             print(f"\n\033[91mError: {e}\033[0m")
             print(_DECRYPT_HINTS.get(method, ""))
             print("Press any key to try again...")
-            msvcrt.getch()
+            _wait_key()
             continue
         print(f"{_METHOD_NAMES[method]} decryption result: {result}")
         if isinstance(result, bytes):
@@ -84,4 +82,4 @@ def Dcrypt() -> None:
     else:
         print("Invalid mode selected.")
         print("\nPress any key to return...")
-        msvcrt.getch()
+        _wait_key()
