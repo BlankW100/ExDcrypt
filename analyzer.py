@@ -55,6 +55,20 @@ def _is_base64(chunks: list[str]) -> bool:
         return False
 
 
+def _is_bzip2(data: bytes) -> bool:
+    """Check for a Bzip2 header followed by a block or end-of-stream marker."""
+    return re.match(rb"BZh[1-9](?:1AY&SY|\x17rE8P\x90)", data) is not None
+
+
+def _is_pe(data: bytes) -> bool:
+    """Check for an MZ header that points to a PE signature."""
+    offset = int.from_bytes(data[0x3C:0x40], "little")
+    return data.startswith(b"MZ") and data[offset:offset + 4] == b"PE\x00\x00"
+
+
+_MAGIC_CHECKS = {b"BZh": _is_bzip2, b"MZ": _is_pe}
+
+
 def _analyze_content(text: str) -> None:
     """Analyze string content for encoding patterns."""
     chunks = text.split()
@@ -75,7 +89,7 @@ def _analyze_content(text: str) -> None:
         pass
 
     try:
-        if candidate[:3] == b"BZh":
+        if _is_bzip2(candidate):
             print("[+] Looks like Bzip2 compressed data")
     except Exception:
         pass
@@ -153,7 +167,7 @@ def FileAnalyze() -> None:
 
         matched_magic = False
         for magic, label in _FILE_MAGIC:
-            if raw.startswith(magic):
+            if raw.startswith(magic) and _MAGIC_CHECKS.get(magic, bool)(raw):
                 print(label)
                 matched_magic = True
                 break
