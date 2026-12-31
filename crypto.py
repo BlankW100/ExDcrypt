@@ -31,15 +31,15 @@ def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> 
     if method == "6":
         s = _to_str(result)
         return "".join(
-            chr((ord(c) - 65 + caesar_key) % 26 + 65) if c.isupper() else
-            chr((ord(c) - 97 + caesar_key) % 26 + 97) if c.islower() else c
+            chr((ord(c) - 65 + caesar_key) % 26 + 65) if "A" <= c <= "Z" else
+            chr((ord(c) - 97 + caesar_key) % 26 + 97) if "a" <= c <= "z" else c
             for c in s
         )
     if method == "7":
         s = _to_str(result)
         return "".join(
-            chr(155 - ord(c)) if c.isupper() else
-            chr(219 - ord(c)) if c.islower() else c
+            chr(155 - ord(c)) if "A" <= c <= "Z" else
+            chr(219 - ord(c)) if "a" <= c <= "z" else c
             for c in s
         )
     if method == "8":
@@ -76,14 +76,14 @@ def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str:
         return str(m(text).morseToString())
     if method == "6":
         return "".join(
-            chr((ord(c) - 65 - caesar_key) % 26 + 65) if c.isupper() else
-            chr((ord(c) - 97 - caesar_key) % 26 + 97) if c.islower() else c
+            chr((ord(c) - 65 - caesar_key) % 26 + 65) if "A" <= c <= "Z" else
+            chr((ord(c) - 97 - caesar_key) % 26 + 97) if "a" <= c <= "z" else c
             for c in text
         )
     if method == "7":
         return "".join(
-            chr(155 - ord(c)) if c.isupper() else
-            chr(219 - ord(c)) if c.islower() else c
+            chr(155 - ord(c)) if "A" <= c <= "Z" else
+            chr(219 - ord(c)) if "a" <= c <= "z" else c
             for c in text
         )
     if method == "8":
