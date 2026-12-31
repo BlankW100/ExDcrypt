@@ -27,7 +27,12 @@ def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> 
         return " ".join(format(ord(x), "08b") for x in s)
     if method == "5":
         s = _to_str(result)
-        return str(m(s).stringToMorse())
+        codes = m("").codes
+        bad = sorted({c for c in s if not c.isascii() or c.lower() not in codes})
+        if bad:
+            shown = " ".join(repr(c) for c in bad[:10]) + (" ..." if len(bad) > 10 else "")
+            raise ValueError(f"Morse does not support: {shown}")
+        return m(s).stringToMorse()
     if method == "6":
         s = _to_str(result)
         return "".join(
@@ -73,7 +78,15 @@ def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str:
             result += chr(value)
         return result
     if method == "5":
-        return str(m(text).morseToString())
+        text = re.sub(r"\s*/\s*", "  ", text)  # "/" is a common word separator
+        tokens = text.split()
+        if not tokens:
+            raise ValueError("Empty input")
+        codes = set(m("").codes.values())
+        for token in tokens:
+            if token not in codes:
+                raise ValueError(f"Unknown Morse code: {token[:20]}")
+        return m(text).morseToString()
     if method == "6":
         return "".join(
             chr((ord(c) - 65 - caesar_key) % 26 + 65) if "A" <= c <= "Z" else
