@@ -10,6 +10,15 @@ class _ReturnToMenu(Exception):
     pass
 
 
+def _wait_key() -> bytes:
+    """Wait for a key press; return b"" for arrow and function keys."""
+    key = msvcrt.getch()
+    if key in (b"\x00", b"\xe0"):
+        msvcrt.getch()  # these keys send a second code, consume it
+        return b""
+    return key
+
+
 def get_string_input() -> str:
     """Prompt user for non-empty string input."""
     while True:
@@ -18,7 +27,7 @@ def get_string_input() -> str:
             return text
         print("\n\033[91mEmpty input not allowed!\033[0m")
         print("Press any key to try again...")
-        msvcrt.getch()
+        _wait_key()
 
 
 def _print_method_menu() -> None:
@@ -52,7 +61,7 @@ def _to_str(v: str | bytes) -> str:
 def return_to_menu() -> None:
     """Prompt user to return to main menu or exit."""
     print("\nPress 'M' to return to main menu or any other key to exit...")
-    raw = msvcrt.getch()
+    raw = _wait_key()
     try:
         key = raw.decode("utf-8").upper()
     except UnicodeDecodeError:
