@@ -24,15 +24,25 @@ def _decrypt_normal() -> None:
         caesar_key = _get_caesar_key() if method == "6" else 0
         try:
             result = _apply_decryption(text, method, caesar_key)
-            print(f"{_METHOD_NAMES[method]} decryption result: {result}")
-            print(f"Text to decrypt: {text}")
-            return_to_menu()
-            break
         except Exception as e:
             print(f"\n\033[91mError: {e}\033[0m")
             print(_DECRYPT_HINTS.get(method, ""))
             print("Press any key to try again...")
             msvcrt.getch()
+            continue
+        print(f"{_METHOD_NAMES[method]} decryption result: {result}")
+        if isinstance(result, bytes):
+            print("[i] Result is binary data, shown as bytes")
+        print(f"Text to decrypt: {text}")
+        return_to_menu()
+        break
+
+
+def _is_useful(result: str | bytes) -> bool:
+    """Skip empty results and bytes that are not Gzip/Bzip2 data."""
+    if isinstance(result, bytes):
+        return result.startswith((b"\x1f\x8b", b"BZh"))
+    return bool(result)
 
 
 def _decrypt_bruteforce() -> None:
@@ -43,8 +53,9 @@ def _decrypt_bruteforce() -> None:
     for method in ("0", "1", "2", "3", "4", "5", "7", "8"):
         try:
             r = _apply_decryption(text, method)
-            print(f"[{_METHOD_NAMES[method]:<16}]  {text}  ->  {r}")
-            found = True
+            if _is_useful(r):
+                print(f"[{_METHOD_NAMES[method]:<16}]  {text}  ->  {r}")
+                found = True
         except Exception:
             pass
     for shift in range(1, 26):
