@@ -121,6 +121,7 @@ def _encrypt_untrust() -> None:
     print("\nSelect encryption methods (one per prompt):")
     _print_method_menu()
     remaining = total
+    case_matters = False  # True while the data is compressed or Base64
     while remaining > 0:
         method = input("Choose method: ").strip()
         if method == "9":
@@ -130,11 +131,17 @@ def _encrypt_untrust() -> None:
             continue
         caesar_key = _get_caesar_key() if method == "6" else 0
         try:
+            if method == "5" and case_matters:
+                raise ValueError("Morse does not keep capitals, so this data would be lost. Apply Hex or Binary first.")
             result = _apply_encryption(result, method, caesar_key)
         except ValueError as e:
             print(f"\n\033[91mError: {_printable(str(e))}\033[0m")
             print("Choose another method, or 9 to return.")
             continue
+        if method in ("0", "1", "3"):
+            case_matters = True
+        elif method in ("2", "4", "5"):
+            case_matters = False
         remaining -= 1
     print(f"Final result   : {_printable(result)}")
     print(f"Methods applied: {total}")

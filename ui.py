@@ -2,6 +2,7 @@
 
 import base64
 import msvcrt
+import re
 from constants import _METHOD_NAMES
 
 
@@ -62,9 +63,10 @@ def _printable(value: str | bytes) -> str:
     """Return a value safe to print, with control characters shown as \\xNN."""
     if isinstance(value, bytes):
         return repr(value)
-    return "".join(
-        f"\\x{ord(c):02x}" if (c < " " and c not in "\n\t") or "\x7f" <= c <= "\x9f" else c
-        for c in value
+    return re.sub(
+        r"(?!\r\n)[\x00-\x08\x0b-\x1f\x7f-\x9f]",
+        lambda match: f"\\x{ord(match.group()):02x}",
+        value,
     )
 
 
