@@ -83,3 +83,5 @@ def Dcrypt() -> None:
         _decrypt_bruteforce()
     else:
         print("Invalid mode selected.")
+        print("\nPress any key to return...")
+        msvcrt.getch()
