@@ -4,15 +4,28 @@ import ast
 import base64
 import bz2
 import gzip
+import io
 import re
 
 from morse3 import Morse as m
-from constants import _ROT13
+from constants import _MAX_SIZE, _ROT13
 from ui import _to_str
+
+
+def _check_size(result: str | bytes) -> str | bytes:
+    """Return the result unchanged, or raise ValueError when it is too large."""
+    if len(result) > _MAX_SIZE:
+        raise ValueError(f"Result is too large (limit is {_MAX_SIZE:,} characters/bytes)")
+    return result
 
 
 def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> str | bytes:
     """Apply encryption using the specified method."""
+    return _check_size(_encrypt_step(result, method, caesar_key))
+
+
+def _encrypt_step(result: str | bytes, method: str, caesar_key: int) -> str | bytes:
+    """Run one encryption step without the size check."""
     if method == "0":
         return gzip.compress(result.encode() if isinstance(result, str) else result)
     if method == "1":
@@ -75,9 +88,11 @@ def _parse_bytes(text: str) -> bytes:
 def _apply_decryption(text: str, method: str, caesar_key: int = 0) -> str | bytes:
     """Apply decryption using the specified method."""
     if method == "0":
-        return _bytes_to_result(gzip.decompress(_parse_bytes(text)))
+        with gzip.GzipFile(fileobj=io.BytesIO(_parse_bytes(text))) as f:
+            return _bytes_to_result(_check_size(f.read(_MAX_SIZE + 1)))
     if method == "1":
-        return _bytes_to_result(bz2.decompress(_parse_bytes(text)))
+        with bz2.BZ2File(io.BytesIO(_parse_bytes(text))) as f:
+            return _bytes_to_result(_check_size(f.read(_MAX_SIZE + 1)))
     if method == "2":
         return _bytes_to_result(bytes.fromhex(text))
     if method == "3":
