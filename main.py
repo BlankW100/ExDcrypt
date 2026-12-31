@@ -13,17 +13,17 @@ from ui import _ReturnToMenu, _wait_key
 def main() -> None:
     """Main menu loop."""
     while True:
-        os.system("cls" if os.name == "nt" else "clear")
-        print(pyfiglet.figlet_format("ExDcrypt"))
-        print("Welcome to ExDcrypt, by: [    B1u3    ]")
-        print("\nChoose your mode:")
-        print("0. Encrypt")
-        print("1. Dcrypt")
-        print("2. File Analyze")
-        print("3. How this works??")
-        print("4. Exit")
-        choice = input().strip()
         try:
+            os.system("cls" if os.name == "nt" else "clear")
+            print(pyfiglet.figlet_format("ExDcrypt"))
+            print("Welcome to ExDcrypt, by: [    B1u3    ]")
+            print("\nChoose your mode:")
+            print("0. Encrypt")
+            print("1. Dcrypt")
+            print("2. File Analyze")
+            print("3. How this works??")
+            print("4. Exit")
+            choice = input().strip()
             if choice == "0":
                 Encrypt()
             elif choice == "1":
@@ -44,6 +44,9 @@ def main() -> None:
                 _wait_key()
         except _ReturnToMenu:
             continue
+        except (KeyboardInterrupt, EOFError):
+            print("\nBye!")
+            exit()
 
 
 if __name__ == "__main__":
