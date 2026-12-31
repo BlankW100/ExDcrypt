@@ -38,7 +38,9 @@ def _encrypt_step(result: str | bytes, method: str, caesar_key: int) -> str | by
         s = _to_str(result)
         return " ".join(format(x, "08b") for x in s.encode("utf-8"))
     if method == "5":
-        s = _to_str(result)
+        s = result if isinstance(result, str) else _bytes_to_result(result)
+        if isinstance(s, bytes):
+            raise ValueError("Morse does not keep capitals, so compressed data would be lost. Apply Hex first.")
         codes = m("").codes
         bad = sorted({c for c in s if not c.isascii() or c.lower() not in codes})
         if bad:
