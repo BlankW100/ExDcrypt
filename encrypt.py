@@ -57,6 +57,8 @@ def _encrypt_loop(count: int, count_label: str) -> None:
         return
     caesar_key = _get_caesar_key() if method == "6" else 0
     result: str | bytes = text
+    if count > 100:
+        print("[i] Working...", flush=True)
     try:
         for _ in range(count):
             result = _apply_encryption(result, method, caesar_key)
