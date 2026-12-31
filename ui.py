@@ -58,6 +58,16 @@ def _to_str(v: str | bytes) -> str:
         return base64.b64encode(v).decode("ascii")
 
 
+def _printable(value: str | bytes) -> str:
+    """Return a value safe to print, with control characters shown as \\xNN."""
+    if isinstance(value, bytes):
+        return repr(value)
+    return "".join(
+        f"\\x{ord(c):02x}" if (c < " " and c not in "\n\t") or "\x7f" <= c <= "\x9f" else c
+        for c in value
+    )
+
+
 def return_to_menu() -> None:
     """Prompt user to return to main menu or exit."""
     print("\nPress 'M' to return to main menu or any other key to exit...")
