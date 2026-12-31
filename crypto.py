@@ -12,10 +12,10 @@ from constants import _MAX_SIZE, _ROT13
 from ui import _to_str
 
 
-def _check_size(result: str | bytes) -> str | bytes:
+def _check_size(result: str | bytes, label: str = "Result") -> str | bytes:
     """Return the result unchanged, or raise ValueError when it is too large."""
     if len(result) > _MAX_SIZE:
-        raise ValueError(f"Result is too large (limit is {_MAX_SIZE:,} characters/bytes)")
+        raise ValueError(f"{label} is too large (limit is {_MAX_SIZE:,} characters/bytes)")
     return result
 
 
@@ -27,9 +27,9 @@ def _apply_encryption(result: str | bytes, method: str, caesar_key: int = 0) -> 
 def _encrypt_step(result: str | bytes, method: str, caesar_key: int) -> str | bytes:
     """Run one encryption step without the size check."""
     if method == "0":
-        return gzip.compress(result.encode() if isinstance(result, str) else result)
+        return gzip.compress(_check_size(result.encode() if isinstance(result, str) else result, "Input"))
     if method == "1":
-        return bz2.compress(result.encode() if isinstance(result, str) else result)
+        return bz2.compress(_check_size(result.encode() if isinstance(result, str) else result, "Input"))
     if method == "2":
         return result.encode("utf-8").hex() if isinstance(result, str) else result.hex()
     if method == "3":
